@@ -312,62 +312,55 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 250);
     }, { passive: true });
 });
-
-// Contact Form Submission Handler
 document.addEventListener('DOMContentLoaded', function() {
   const contactForm = document.getElementById('contactForm');
-  
+
   if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
+
       const submitBtn = document.getElementById('submitBtn');
       const btnText = document.getElementById('btnText');
       const formMessage = document.getElementById('formMessage');
       const originalBtnText = btnText.textContent;
-      
+
       const formData = {
         name: document.getElementById('name').value.trim(),
         email: document.getElementById('email').value.trim(),
         phone: document.getElementById('phone').value.trim()
       };
-      
+
       submitBtn.disabled = true;
       btnText.textContent = 'Sending...';
-      
+
       try {
         const response = await fetch('/api/submit-contact', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(formData)
         });
-        
+
         const result = await response.json();
-        
+
         if (response.ok) {
           formMessage.className = 'alert alert-success mt-3';
-          formMessage.innerHTML = '<strong>✓ Success!</strong> Thank you! We\'ll contact you within 24 hours.';
+          formMessage.textContent = 'Thank you! We\'ll contact you within 24 hours.';
           formMessage.style.display = 'block';
           contactForm.reset();
         } else {
           formMessage.className = 'alert alert-danger mt-3';
-          formMessage.innerHTML = '<strong>✗ Error!</strong> Something went wrong. Please try again.';
+          formMessage.textContent = 'Something went wrong. Please try again.';
           formMessage.style.display = 'block';
         }
       } catch (error) {
-        console.error('Error:', error);
+        console.error(error);
         formMessage.className = 'alert alert-danger mt-3';
-        formMessage.innerHTML = '<strong>✗ Network Error!</strong> Please check your connection.';
+        formMessage.textContent = 'Network error. Please try again.';
         formMessage.style.display = 'block';
       } finally {
         submitBtn.disabled = false;
         btnText.textContent = originalBtnText;
-        
-        setTimeout(() => {
-          formMessage.style.display = 'none';
-        }, 5000);
+        setTimeout(() => { formMessage.style.display = 'none'; }, 5000);
       }
     });
   }
